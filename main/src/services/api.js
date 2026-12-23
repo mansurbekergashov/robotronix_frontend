@@ -1,14 +1,68 @@
 import axios from 'axios';
 
+/**
+ * API client.
+ *
+ * The access token lives only in memory (never in localStorage), so an XSS bug
+ * cannot read it from storage. After a page load it is restored from the
+ * httpOnly refresh-token cookie via refreshSession(). localStorage keeps only
+ * the non-secret `user` object, used as a hint that a session exists.
+ */
+
+const USER_KEY = 'user';
+
+let accessToken = null;
+let refreshInFlight = null;
+
+export const setAccessToken = (token) => { accessToken = token || null; };
+
+export const getStoredUser = () => {
+    try {
+        return JSON.parse(localStorage.getItem(USER_KEY));
+    } catch {
+        return null;
+    }
+};
+
+export const storeUser = (user) => {
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+};
+
+/** Stores the result of login/register/refresh/reset-password. */
+export const startSession = ({ token, user } = {}) => {
+    setAccessToken(token);
+    storeUser(user);
+};
+
+export const clearSession = () => {
+    accessToken = null;
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem('token'); // left over from older versions
+};
+
+/**
+ * Gets a new access token from the refresh cookie. Concurrent callers share one
+ * request. Resolves to the token, or null when there is no valid session.
+ */
+export const refreshSession = () => {
+    if (!refreshInFlight) {
+        refreshInFlight = axios
+            .post('/api/auth/refresh', {}, { withCredentials: true })
+            .then(({ data }) => {
+                startSession(data);
+                return data?.token || null;
+            })
+            .catch(() => null)
+            .finally(() => { refreshInFlight = null; });
+    }
+    return refreshInFlight;
+};
+
 const api = axios.create({
     baseURL: '/api',
     withCredentials: true,
-    headers: {
-        'Content-Type': 'application/json',
-    },
+    headers: { 'Content-Type': 'application/json' },
 });
-
-let refreshInFlight = null;
 
 const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
@@ -18,91 +72,55 @@ const isNetworkError = (error) => !error.response && (
     error.message === 'Network Error'
 );
 
-const refreshAccessToken = async () => {
-    try {
-        // Refresh token is in httpOnly cookie — no body needed
-        const response = await axios.post('/api/auth/refresh', {}, {
-            withCredentials: true,
-            headers: { 'Content-Type': 'application/json' },
-        });
-        const { token, user } = response.data || {};
+const isAuthEndpoint = (url = '') => url.includes('/auth/login') || url.includes('/auth/refresh');
 
-        if (token) localStorage.setItem('token', token);
-        if (user) localStorage.setItem('user', JSON.stringify(user));
+const isAuthPage = () => ['/login', '/register'].includes(window.location.pathname);
 
-        return token || null;
-    } catch {
-        return null;
+api.interceptors.request.use((config) => {
+    if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`;
     }
-};
-
-// Add a request interceptor to attach the JWT token
-api.interceptors.request.use(
-    (config) => {
-        const token = localStorage.getItem('token');
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
-
-        // For FormData requests, let browser set the boundary.
-        if (config.data instanceof FormData) {
-            delete config.headers['Content-Type'];
-        }
-        return config;
-    },
-    (error) => {
-        return Promise.reject(error);
+    // For FormData requests, let the browser set the multipart boundary.
+    if (config.data instanceof FormData) {
+        delete config.headers['Content-Type'];
     }
-);
+    return config;
+});
 
-// Add a response interceptor: refresh token on 401 and retry once
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const status = error?.response?.status;
-        const originalRequest = error?.config;
+        const request = error?.config;
 
         // Retry up to 2 times on transient network errors (ERR_NETWORK_CHANGED, etc.)
-        if (isNetworkError(error) && originalRequest && (originalRequest._retryCount || 0) < 2) {
-            originalRequest._retryCount = (originalRequest._retryCount || 0) + 1;
-            await delay(originalRequest._retryCount * 800);
-            return api(originalRequest);
+        if (isNetworkError(error) && request && (request._retryCount || 0) < 2) {
+            request._retryCount = (request._retryCount || 0) + 1;
+            await delay(request._retryCount * 800);
+            return api(request);
         }
 
-        if (status === 401 && originalRequest && !originalRequest._retry) {
-            const url = String(originalRequest.url || '');
-            if (!url.includes('/auth/login') && !url.includes('/auth/refresh')) {
-                originalRequest._retry = true;
-
-                if (!refreshInFlight) {
-                    refreshInFlight = refreshAccessToken().finally(() => {
-                        refreshInFlight = null;
-                    });
-                }
-
-                const newToken = await refreshInFlight;
-                if (newToken) {
-                    originalRequest.headers = originalRequest.headers || {};
-                    originalRequest.headers.Authorization = `Bearer ${newToken}`;
-                    return api(originalRequest);
-                }
+        // Expired or missing access token: refresh once and retry.
+        // Safe for mutations too: the security filter rejects 401 before the handler runs.
+        if (status === 401 && request && !request._retry && !isAuthEndpoint(String(request.url))) {
+            request._retry = true;
+            const token = await refreshSession();
+            if (token) {
+                request.headers = request.headers || {};
+                request.headers.Authorization = `Bearer ${token}`;
+                return api(request);
             }
         }
 
         if (status === 401) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-
-            const isAuthPage = window.location.pathname === '/login' || window.location.pathname === '/register';
-            if (!isAuthPage) {
-                window.location.href = '/login';
-            }
+            clearSession();
+            if (!isAuthPage()) window.location.href = '/login';
         }
 
         if (status && status >= 500) {
-            console.error('Server xatosi:', status, error?.response?.data)
-        } else if (!error.response && error.message === 'Network Error') {
-            console.error('Tarmoq xatosi: server yoki internet muammosi')
+            console.error('Server xatosi:', status, error?.response?.data);
+        } else if (isNetworkError(error)) {
+            console.error('Tarmoq xatosi: server yoki internet muammosi');
         }
 
         return Promise.reject(error);

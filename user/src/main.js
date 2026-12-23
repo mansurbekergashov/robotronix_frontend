@@ -2,7 +2,7 @@
 import { AuthService } from './services/auth.js';
 import { Router } from './services/router.js';
 import { Sidebar } from './components/Sidebar.js';
-import api from './services/api.js';
+import api, { refreshSession } from './services/api.js';
 import { syncService } from './services/sync.js';
 
 
@@ -49,21 +49,10 @@ class App {
         const loadingOverlay = this.createLoadingOverlay();
         document.body.appendChild(loadingOverlay);
 
-        // In local dev the main site (localhost:3000) and user panel (localhost:3002)
-        // are different origins and cannot share localStorage. The main site passes
-        // tokens via URL params after login so we can bootstrap this origin's storage.
-        const urlParams = new URLSearchParams(window.location.search);
-        const urlToken = urlParams.get('token');
-        if (urlToken) {
-            localStorage.setItem('token', urlToken);
-            // Remove token from URL without triggering navigation
-            const cleanUrl = window.location.pathname + window.location.hash;
-            history.replaceState(null, '', cleanUrl);
-        }
-
         try {
-            // Check basic authentication (presence of token)
-            if (!this.auth.isAuthenticated()) {
+            // Restore the in-memory access token from the httpOnly refresh cookie.
+            // Cookies are shared across ports, so this also works in local dev.
+            if (!(await refreshSession())) {
                 this.redirectToMainSite();
                 return;
             }
@@ -84,7 +73,7 @@ class App {
                     return;
                 }
                 
-                this.auth.login(this.auth.getToken(), user);
+                this.auth.setUser(user);
             } catch (error) {
                 console.error('Session verification failed:', error);
                 this.auth.logout();

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import api from '../services/api'
+import api, { refreshSession, startSession, clearSession, getStoredUser, storeUser } from '../services/api'
 import { APP_CONFIG } from '../config/app.config'
 
 const AuthContext = createContext(null)
@@ -15,25 +15,21 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
-    const [token, setToken] = useState(localStorage.getItem('token'))
 
     const LAST_ACTIVE_KEY = 'robotronix_last_active'
     const TIMEOUT_MS = 30 * 60 * 1000 // 30 minutes
 
     useEffect(() => {
         const checkAuth = async () => {
-            const storedToken = localStorage.getItem('token')
-            const storedUser = localStorage.getItem('user')
-
-            if (storedToken && storedUser) {
+            // The stored user is only a hint; the session itself is the refresh cookie.
+            if (getStoredUser()) {
                 try {
-                    // Strictly verify session with backend
+                    if (!(await refreshSession())) throw new Error('Sessiya tugagan')
                     const response = await api.get('/auth/me');
                     const userData = response.data;
-                    
-                    setToken(storedToken);
+
                     setUser(userData);
-                    localStorage.setItem('user', JSON.stringify(userData));
+                    storeUser(userData);
                     localStorage.setItem(LAST_ACTIVE_KEY, Date.now().toString());
 
                     // Only redirect if NOT on login/register pages and not in user-panel
@@ -99,10 +95,8 @@ export const AuthProvider = ({ children }) => {
             const response = await api.post('/auth/login', { email, password })
             const data = response.data
 
-            localStorage.setItem('token', data.token)
-            localStorage.setItem('user', JSON.stringify(data.user))
+            startSession(data)
             localStorage.setItem(LAST_ACTIVE_KEY, Date.now().toString())
-            setToken(data.token)
             setUser(data.user)
             return { success: true }
         } catch (error) {
@@ -115,10 +109,8 @@ export const AuthProvider = ({ children }) => {
             const response = await api.post('/auth/register', userData)
             const data = response.data
 
-            localStorage.setItem('token', data.token)
-            localStorage.setItem('user', JSON.stringify(data.user))
+            startSession(data)
             localStorage.setItem(LAST_ACTIVE_KEY, Date.now().toString())
-            setToken(data.token)
             setUser(data.user)
             return { success: true, data }
         } catch (error) {
@@ -128,10 +120,8 @@ export const AuthProvider = ({ children }) => {
 
     const logout = async () => {
         try { await api.post('/auth/logout') } catch { /* ignore */ }
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
+        clearSession()
         localStorage.removeItem(LAST_ACTIVE_KEY)
-        setToken(null)
         setUser(null)
     }
 
@@ -144,7 +134,6 @@ export const AuthProvider = ({ children }) => {
 
     const value = {
         user,
-        token,
         loading,
         isAuthenticated: !!user,
         login,

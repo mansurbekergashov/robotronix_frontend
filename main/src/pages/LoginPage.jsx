@@ -37,15 +37,9 @@ const LoginPage = () => {
             if (user?.role === 'ADMIN') {
                 window.location.href = APP_CONFIG.ADMIN_DASHBOARD_URL
             } else {
-                const token = localStorage.getItem('token')
-                const base = APP_CONFIG.USER_DASHBOARD_URL
-                // In dev, user panel runs on a different port → different localStorage origin.
-                // Pass the access token via URL so user panel can bootstrap its own localStorage.
-                // (The refresh token is an httpOnly cookie and is never exposed to JS.)
-                const params = (token && base.includes('localhost'))
-                    ? `?token=${encodeURIComponent(token)}`
-                    : ''
-                window.location.href = base + params
+                // The user panel restores the session from the refresh cookie
+                // (cookies are shared across ports, so this also works in dev)
+                window.location.href = APP_CONFIG.USER_DASHBOARD_URL
             }
         } else {
             setError(result.error || 'Kirish amalga oshmadi. Qaytadan urinib ko\'ring.')

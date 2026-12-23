@@ -226,10 +226,7 @@ export default function Chat() {
 
     const fetchRooms = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const userData = localStorage.getItem('user');
-
-            if (!token || !userData) {
+            if (!localStorage.getItem('user')) {
                 setLoading(false);
                 return;
             }

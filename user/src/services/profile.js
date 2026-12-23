@@ -1,95 +1,26 @@
-// Profile Service
-import { API_BASE_URL } from '../config.js';
+// Profile Service — thin wrapper over the shared API client (auth, refresh, errors)
+import api from './api.js';
 
 export class ProfileService {
-    async getProfile() {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/profile`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error('Profil ma\'lumotlarini olishda xatolik');
-        }
-
-        return await response.json();
+    getProfile() {
+        return api.get('/profile');
     }
 
-    async updateProfile(data) {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/profile`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Profilni yangilashda xatolik');
-        }
-
-        return await response.json();
+    updateProfile(data) {
+        return api.put('/profile', data);
     }
 
-    async changePassword(data) {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/profile/change-password`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Parolni o\'zgartirishda xatolik');
-        }
-
-        return await response.json();
+    changePassword(data) {
+        return api.post('/profile/change-password', data);
     }
 
-    async uploadAvatar(file) {
-        const token = localStorage.getItem('token');
+    uploadAvatar(file) {
         const formData = new FormData();
         formData.append('file', file);
-
-        const response = await fetch(`${API_BASE_URL}/api/profile/avatar`, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            },
-            body: formData
-        });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Avatar yuklashda xatolik');
-        }
-
-        return await response.json();
+        return api.post('/profile/avatar', formData, true);
     }
 
-    async deleteAvatar() {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/profile/avatar`, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Avatar o\'chirishda xatolik');
-        }
-
-        return await response.json();
+    deleteAvatar() {
+        return api.delete('/profile/avatar');
     }
 }

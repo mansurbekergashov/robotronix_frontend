@@ -14,25 +14,54 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & {
     _idempotencyKey?: string;
 };
 
+/*
+ * The access token lives only in memory (never in localStorage), so an XSS bug
+ * cannot read it from storage. After a page load it is restored from the
+ * httpOnly refresh-token cookie via refreshSession(). localStorage keeps only
+ * the non-secret `user` object, used as a hint that a session exists.
+ */
+const USER_KEY = 'user';
+
+let accessToken: string | null = null;
 let refreshInFlight: Promise<string | null> | null = null;
 
-async function refreshAccessToken(): Promise<string | null> {
-    try {
-        // Refresh token is in httpOnly cookie — no body needed
-        const response = await axios.post('/api/auth/refresh', {}, {
-            withCredentials: true,
-            headers: { 'Content-Type': 'application/json' },
-        });
+interface SessionData {
+    token?: string;
+    user?: unknown;
+}
 
-        const { token, user } = response.data || {};
+export function hasStoredSession(): boolean {
+    return localStorage.getItem(USER_KEY) !== null;
+}
 
-        if (token) localStorage.setItem('token', token);
-        if (user) localStorage.setItem('user', JSON.stringify(user));
+/** Stores the result of login/refresh. */
+export function startSession(data: SessionData | null | undefined): void {
+    accessToken = data?.token || null;
+    if (data?.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+}
 
-        return token || null;
-    } catch {
-        return null;
+export function clearSession(): void {
+    accessToken = null;
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem('token'); // left over from older versions
+}
+
+/**
+ * Gets a new access token from the refresh cookie. Concurrent callers share one
+ * request. Resolves to the token, or null when there is no valid session.
+ */
+export function refreshSession(): Promise<string | null> {
+    if (!refreshInFlight) {
+        refreshInFlight = axios
+            .post<SessionData>('/api/auth/refresh', {}, { withCredentials: true })
+            .then(({ data }) => {
+                startSession(data);
+                return data?.token || null;
+            })
+            .catch(() => null)
+            .finally(() => { refreshInFlight = null; });
     }
+    return refreshInFlight;
 }
 
 // Generate a unique idempotency key for mutation requests
@@ -43,9 +72,8 @@ export function generateIdempotencyKey(): string {
 // Attach JWT token to every request + idempotency key for mutations
 api.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem('token');
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
+        if (accessToken) {
+            config.headers.Authorization = `Bearer ${accessToken}`;
         }
 
         // When sending FormData, remove the default Content-Type
@@ -85,13 +113,7 @@ api.interceptors.response.use(
             if (!url.includes('/auth/login') && !url.includes('/auth/refresh')) {
                 originalRequest._retry = true;
 
-                if (!refreshInFlight) {
-                    refreshInFlight = refreshAccessToken().finally(() => {
-                        refreshInFlight = null;
-                    });
-                }
-
-                const newToken = await refreshInFlight;
+                const newToken = await refreshSession();
                 if (newToken) {
                     originalRequest.headers = originalRequest.headers || {};
                     originalRequest.headers.Authorization = `Bearer ${newToken}`;
@@ -105,8 +127,7 @@ api.interceptors.response.use(
         }
 
         if (status === 401) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
+            clearSession();
 
             if (window.location.pathname !== '/login') {
                 window.location.href = '/login';

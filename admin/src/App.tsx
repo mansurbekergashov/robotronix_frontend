@@ -40,10 +40,8 @@ function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-        syncService.init();
-    }
+    // AdminLayout is rendered only for an authenticated admin
+    syncService.init();
     return () => {
         syncService.disconnect();
     };

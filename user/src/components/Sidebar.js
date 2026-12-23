@@ -203,18 +203,8 @@ export class Sidebar {
         // Back to site button
         const backToSiteBtn = document.getElementById('backToSiteBtn');
         if (backToSiteBtn) {
-            backToSiteBtn.addEventListener('click', () => {
-                // Clear auth data (logout)
-                localStorage.removeItem('token');
-                localStorage.removeItem('refreshToken');
-                localStorage.removeItem('user');
-                localStorage.removeItem('userCart');
-                sessionStorage.removeItem('robotronix_active_app');
-
-                // Redirect to main site
-                const mainSiteUrl = '/';
-                window.location.href = mainSiteUrl;
-            });
+            // Leaving the panel ends the session (revokes the refresh cookie too)
+            backToSiteBtn.addEventListener('click', () => this.auth.logout());
         }
 
         // Logout button
@@ -223,12 +213,7 @@ export class Sidebar {
             logoutBtn.addEventListener('click', async () => {
                 const ok = await showConfirm({ message: 'Haqiqatan ham chiqmoqchimisiz?' });
                 if (!ok) return;
-                localStorage.removeItem('token');
-                localStorage.removeItem('refreshToken');
-                localStorage.removeItem('user');
-                localStorage.removeItem('userCart');
-                sessionStorage.removeItem('robotronix_active_app');
-                window.location.href = '/';
+                await this.auth.logout();
             });
         }
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import api from '../services/api'
+import api, { startSession } from '../services/api'
 
 const ForgotPasswordPage = () => {
     const [step, setStep] = useState(1) // 1: email, 2: code + new password
@@ -66,10 +66,8 @@ const ForgotPasswordPage = () => {
                 newPassword: formData.newPassword
             })
 
-            // Save token and user data
-            // The refresh token arrives as an httpOnly cookie, never in the body
-            localStorage.setItem('token', response.data.token)
-            localStorage.setItem('user', JSON.stringify(response.data.user))
+            // Access token stays in memory; the refresh token is an httpOnly cookie
+            startSession(response.data)
 
             setSuccess('Parol muvaffaqiyatli o\'zgartirildi! Tizimga kirilmoqda...')
             
