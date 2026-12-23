@@ -144,33 +144,47 @@
 }
 
 /* ── Partners: full-colour logos ── */
-.partner-logo {
-    opacity: 1;
+/* ── Partners: logos on white cards over a soft blue band ── */
+.partners {
+    background: var(--soft-bg);
+    border-top: 1px solid var(--soft-border);
+    border-bottom: 1px solid var(--soft-border);
 }
 
-.partner-logo img {
+.partners-track {
+    gap: 20px;
+    padding: 6px 0;
+}
+
+.partner-logo {
+    opacity: 1;
+    min-width: 0;
+    width: 150px;
+    height: 72px;
+    padding: 10px 18px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(33, 66, 145, 0.07);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.partner-logo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(33, 66, 145, 0.14);
+}
+
+.partner-logo img,
+.partner-logo:hover img {
+    max-width: 100%;
+    max-height: 52px;
     filter: none;
 }
 
 .partner-logo__text {
-    display: flex;
-    align-items: center;
-    height: 60px;
-    font-size: 1.35rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: #214291;
-    letter-spacing: 0.02em;
-}
-
-.dark .partner-logo__text {
-    color: #8fb0ff;
-}
-
-/* Logos are drawn for a light background: give them one on the dark theme */
-.dark .partner-logo img {
-    background: #fff;
-    padding: 6px 10px;
-    border-radius: 10px;
+    white-space: nowrap;
 }
 
 /* ── About: video ── */
