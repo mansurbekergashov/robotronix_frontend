@@ -1,4 +1,31 @@
+import { useEffect, useState } from 'react'
+
+// "Taqdirlash marosimi" video (vertical, 27 s). Set to null to hide the play button.
+const ABOUT_VIDEO_SRC = '/assets/videos/taqdirlash-marosimi.mp4'
+const ABOUT_VIDEO_POSTER = '/assets/videos/taqdirlash-marosimi.webp'
+
+const VideoModal = ({ src, poster, onClose }) => {
+    useEffect(() => {
+        const onKey = (e) => e.key === 'Escape' && onClose()
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+    }, [onClose])
+
+    return (
+        <div className="video-modal" role="dialog" aria-modal="true" aria-label="Robotronix haqida video" onClick={onClose}>
+            <div className="video-modal__box" onClick={(e) => e.stopPropagation()}>
+                <button type="button" className="video-modal__close" onClick={onClose} aria-label="Yopish">
+                    <i className="fas fa-times" aria-hidden="true"></i>
+                </button>
+                <video src={src} poster={poster} controls autoPlay playsInline />
+            </div>
+        </div>
+    )
+}
+
 const About = () => {
+    const [videoOpen, setVideoOpen] = useState(false)
+
     const achievements = [
         "Farg'ona viloyatida 10 dan ortiq hamkor maktablar",
         "Xalqaro tanlovlarda sovrinli o'rinlar (WRO, Technovation, FGC)",
@@ -53,6 +80,16 @@ const About = () => {
                                 loading="lazy"
                                 decoding="async"
                             />
+                            {ABOUT_VIDEO_SRC && (
+                                <button
+                                    type="button"
+                                    className="play-button"
+                                    onClick={() => setVideoOpen(true)}
+                                    aria-label="Videoni ko'rish"
+                                >
+                                    <i className="fas fa-play" aria-hidden="true"></i>
+                                </button>
+                            )}
                         </div>
 
                         <div className="floating-stats">
@@ -66,6 +103,7 @@ const About = () => {
                     </div>
                 </div>
             </div>
+            {videoOpen && <VideoModal src={ABOUT_VIDEO_SRC} poster={ABOUT_VIDEO_POSTER} onClose={() => setVideoOpen(false)} />}
         </section>
     )
 }
