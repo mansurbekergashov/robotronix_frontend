@@ -180,13 +180,6 @@
     filter: none;
 }
 
-.partner-logo__text {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #214291;
-    white-space: nowrap;
-}
-
 /* ── About: video ── */
 .play-button {
     border: 0;

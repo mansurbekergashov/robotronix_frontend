@@ -1,9 +1,7 @@
 const Partners = () => {
-    // No image: shown as a text tile (Ideal School has no usable logo file yet)
     const partners = [
         { name: 'IT Park', image: '/assets/images/partners/it-park.png' },
         { name: 'Ideal Orzular', image: '/assets/images/partners/ideal-orzular.png' },
-        { name: 'Ideal School' },
         { name: 'Parvoz', image: '/assets/images/partners/parvoz.png' },
         { name: 'Registon', image: '/assets/images/partners/registon.png' },
         { name: 'Beruniy', image: '/assets/images/partners/beruniy.png' },
@@ -30,11 +28,7 @@ const Partners = () => {
                     <div className="partners-track">
                         {[...partners, ...partners].map((partner, index) => (
                             <div key={index} className="partner-logo" title={partner.name}>
-                                {partner.image ? (
-                                    <img src={partner.image} alt={partner.name} loading="lazy" decoding="async" />
-                                ) : (
-                                    <span className="partner-logo__text">{partner.name}</span>
-                                )}
+                                <img src={partner.image} alt={partner.name} loading="lazy" decoding="async" />
                             </div>
                         ))}
                     </div>
