@@ -1,13 +1,15 @@
 const Partners = () => {
     const partners = [
         { name: 'IT Park', image: '/assets/images/partners/it-park.png' },
-        { name: 'Ideal School', image: '/assets/images/partners/ideal-school.png' },
-        { name: 'Edu Nova', image: '/assets/images/partners/edunova.png' },
         { name: 'Ideal Orzular', image: '/assets/images/partners/ideal-orzular.png' },
-        { name: 'Ziyrak', image: '/assets/images/partners/ziyrak.png' },
-        { name: 'Beruniy', image: '/assets/images/partners/beruniy.png' },
-        { name: 'Al Kamal', image: '/assets/images/partners/al-kamal.png' },
         { name: 'Parvoz', image: '/assets/images/partners/parvoz.png' },
+        { name: 'Registon', image: '/assets/images/partners/registon.png' },
+        { name: 'Beruniy', image: '/assets/images/partners/beruniy.png' },
+        { name: 'Logos', image: '/assets/images/partners/logos.png' },
+        { name: 'Saminov School', image: '/assets/images/partners/saminov.png' },
+        { name: 'Ziyrak', image: '/assets/images/partners/ziyrak.png' },
+        { name: 'Al Kamal', image: '/assets/images/partners/al-kamal.png' },
+        { name: 'Edu Nova', image: '/assets/images/partners/edunova.png' },
         { name: 'iRobot', image: '/assets/images/partners/irobot.png' },
     ]
 
@@ -25,9 +27,8 @@ const Partners = () => {
                 <div className="partners-marquee">
                     <div className="partners-track">
                         {[...partners, ...partners].map((partner, index) => (
-                            <div key={index} className="partner-logo">
+                            <div key={index} className="partner-logo" title={partner.name}>
                                 <img src={partner.image} alt={partner.name} loading="lazy" decoding="async" />
-                                <span>{partner.name}</span>
                             </div>
                         ))}
                     </div>
