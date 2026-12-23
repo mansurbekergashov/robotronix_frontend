@@ -48,12 +48,11 @@ const About = () => {
                     <div className="about-visual" data-aos="fade-left">
                         <div className="about-image">
                             <img
-                                src="/assets/images/placeholder.svg"
-                                alt="Robotronix jamoasi"
+                                src="/assets/images/home/graduates.webp"
+                                alt="Robotronix bitiruvchilari sertifikatlari bilan"
+                                loading="lazy"
+                                decoding="async"
                             />
-                            <div className="play-button">
-                                <i className="fas fa-play"></i>
-                            </div>
                         </div>
 
                         <div className="floating-stats">

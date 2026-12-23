@@ -8,6 +8,7 @@ import './styles/mobile.css'
 import './styles/cart.css'
 import './styles/auth.css'
 import './styles/news.css'
+import './styles/home.css'
 
 // Initialize AOS
 import AOS from 'aos'

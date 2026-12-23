@@ -1,5 +1,11 @@
 import { Link } from 'react-router-dom'
 
+const HERO_STATS = [
+    { number: '2000+', label: "o'quvchi" },
+    { number: '900+', label: "o'qituvchi" },
+    { number: '15+', label: 'xalqaro yutuq' },
+]
+
 const Hero = () => {
     return (
         <section id="home" className="hero">
@@ -20,8 +26,9 @@ const Hero = () => {
                         </h1>
 
                         <p className="hero-description">
-                            Robotronix — Farg'ona viloyatidagi yetakchi
-                            robototexnika markazi...
+                            Robotronix — Farg'ona viloyatidagi yetakchi robototexnika
+                            markazi. 4 yoshdan boshlab bolalar va maktab o'qituvchilari
+                            uchun amaliy kurslar.
                         </p>
 
                         <div className="hero-features">
@@ -53,6 +60,15 @@ const Hero = () => {
                             </Link>
                             <a href="#about" className="btn-hero-more">Batafsil</a>
                         </div>
+
+                        <ul className="hero-stats">
+                            {HERO_STATS.map((stat) => (
+                                <li key={stat.label} className="hero-stat">
+                                    <span className="hero-stat__number">{stat.number}</span>
+                                    <span className="hero-stat__label">{stat.label}</span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
 
                     {/* ── RIGHT ── */}
@@ -80,6 +96,19 @@ const Hero = () => {
                                     alt="Robotronix 3D Robot"
                                     className="hero-main-3d-img"
                                 />
+                            </div>
+
+                            <div className="hero-photo-card">
+                                <img
+                                    src="/assets/images/home/lesson-lego.webp"
+                                    alt="Robotronix darsida LEGO to'plamlari bilan ishlayotgan bolalar"
+                                    width="72"
+                                    height="72"
+                                />
+                                <div>
+                                    <strong>Har darsda amaliyot</strong>
+                                    <span>LEGO va Arduino</span>
+                                </div>
                             </div>
                         </div>
                     </div>
