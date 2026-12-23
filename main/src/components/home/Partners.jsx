@@ -29,13 +29,12 @@ const Partners = () => {
                 <div className="partners-marquee">
                     <div className="partners-track">
                         {[...partners, ...partners].map((partner, index) => (
-                            <div key={index} className="partner-logo">
+                            <div key={index} className="partner-logo" title={partner.name}>
                                 {partner.image ? (
                                     <img src={partner.image} alt={partner.name} loading="lazy" decoding="async" />
                                 ) : (
                                     <span className="partner-logo__text">{partner.name}</span>
                                 )}
-                                {partner.image && <span>{partner.name}</span>}
                             </div>
                         ))}
                     </div>
