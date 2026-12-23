@@ -1,4 +1,4 @@
-export const getAPIUrl = () => {
+const getAPIUrl = () => {
     return window.location.origin.includes('localhost')
         ? 'http://localhost'
         : window.location.origin;

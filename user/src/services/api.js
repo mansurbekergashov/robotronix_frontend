@@ -11,7 +11,7 @@ let accessToken = null;
 let refreshInFlight = null;
 
 /** Stores the result of login/refresh. */
-export function startSession(data) {
+function startSession(data) {
     accessToken = data?.token || null;
     if (data?.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user));
 }
@@ -158,9 +158,3 @@ class ApiClient {
 const api = new ApiClient(API_BASE_URL);
 
 export default api;
-
-export const apiGet = (endpoint) => api.get(endpoint);
-export const apiPost = (endpoint, data) => api.post(endpoint, data);
-export const apiPut = (endpoint, data) => api.put(endpoint, data);
-export const apiPatch = (endpoint, data) => api.patch(endpoint, data);
-export const apiDelete = (endpoint) => api.delete(endpoint);

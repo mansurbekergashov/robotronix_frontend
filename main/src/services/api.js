@@ -14,7 +14,7 @@ const USER_KEY = 'user';
 let accessToken = null;
 let refreshInFlight = null;
 
-export const setAccessToken = (token) => { accessToken = token || null; };
+const setAccessToken = (token) => { accessToken = token || null; };
 
 export const getStoredUser = () => {
     try {

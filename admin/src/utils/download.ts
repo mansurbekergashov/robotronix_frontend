@@ -1,6 +1,6 @@
 import api from '../services/api';
 
-export function triggerBrowserDownload(blob: Blob, filename: string) {
+function triggerBrowserDownload(blob: Blob, filename: string) {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

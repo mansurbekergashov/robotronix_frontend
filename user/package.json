@@ -17,8 +17,5 @@
     "education"
   ],
   "author": "Robotronix Team",
-  "license": "MIT",
-  "dependencies": {
-    "swiper": "^12.1.3"
-  }
+  "license": "MIT"
 }
