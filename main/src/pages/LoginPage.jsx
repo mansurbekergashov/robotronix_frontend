@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { APP_CONFIG } from '../config/app.config'
 
@@ -13,9 +13,6 @@ const LoginPage = () => {
     const [error, setError] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { login } = useAuth()
-    const navigate = useNavigate()
-    const [searchParams] = useSearchParams()
-    const redirectTo = searchParams.get('redirect') || '/dashboard'
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target
@@ -41,12 +38,12 @@ const LoginPage = () => {
                 window.location.href = APP_CONFIG.ADMIN_DASHBOARD_URL
             } else {
                 const token = localStorage.getItem('token')
-                const refreshToken = localStorage.getItem('refreshToken')
                 const base = APP_CONFIG.USER_DASHBOARD_URL
                 // In dev, user panel runs on a different port → different localStorage origin.
-                // Pass tokens via URL so user panel can bootstrap its own localStorage.
+                // Pass the access token via URL so user panel can bootstrap its own localStorage.
+                // (The refresh token is an httpOnly cookie and is never exposed to JS.)
                 const params = (token && base.includes('localhost'))
-                    ? `?token=${encodeURIComponent(token)}${refreshToken ? `&refreshToken=${encodeURIComponent(refreshToken)}` : ''}`
+                    ? `?token=${encodeURIComponent(token)}`
                     : ''
                 window.location.href = base + params
             }

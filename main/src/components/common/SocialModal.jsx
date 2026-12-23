@@ -108,7 +108,6 @@ const styles = {
 
   closeBtn: {
     background: "transparent",
-    border: "var(--border-color) 1px solid",
     marginTop: "0",
     color: "var(--text-primary)",
     opacity: 0.6,

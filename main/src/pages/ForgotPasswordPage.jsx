@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import api from '../services/api'
 
 const ForgotPasswordPage = () => {
@@ -14,7 +14,6 @@ const ForgotPasswordPage = () => {
     const [error, setError] = useState('')
     const [success, setSuccess] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const navigate = useNavigate()
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -68,10 +67,8 @@ const ForgotPasswordPage = () => {
             })
 
             // Save token and user data
+            // The refresh token arrives as an httpOnly cookie, never in the body
             localStorage.setItem('token', response.data.token)
-            if (response.data.refreshToken) {
-                localStorage.setItem('refreshToken', response.data.refreshToken)
-            }
             localStorage.setItem('user', JSON.stringify(response.data.user))
 
             setSuccess('Parol muvaffaqiyatli o\'zgartirildi! Tizimga kirilmoqda...')

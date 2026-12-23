@@ -22,3 +22,12 @@ export const getFileUrl = (path) => {
     
     return path || fallbackImage;
 };
+
+/**
+ * Stock helpers. stockQuantity null/undefined = stock is not tracked (unlimited).
+ */
+export const isOutOfStock = (product) =>
+    product?.stockQuantity != null && product.stockQuantity <= 0;
+
+export const maxOrderQuantity = (product) =>
+    product?.stockQuantity != null ? Math.max(0, product.stockQuantity) : Infinity;

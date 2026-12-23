@@ -1,11 +1,12 @@
 import { memo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { getFileUrl } from '../../utils';
+import { getFileUrl, isOutOfStock } from '../../utils';
 
 const ProductCard = memo(({ product, onAddToCart }) => {
     const { isAuthenticated } = useAuth();
     const navigate = useNavigate();
+    const outOfStock = isOutOfStock(product);
 
     const handleAction = () => {
         if (!isAuthenticated) {
@@ -42,9 +43,9 @@ const ProductCard = memo(({ product, onAddToCart }) => {
                     )}
                 </div>
                 <div className="product-actions">
-                    <button className="btn-primary btn-full" onClick={handleAction}>
+                    <button className="btn-primary btn-full" onClick={handleAction} disabled={outOfStock}>
                         <i className="fas fa-shopping-cart"></i>
-                        Sotib olish
+                        {outOfStock ? 'Tugagan' : 'Sotib olish'}
                     </button>
                     <Link to={`/products/${product.id}`} className="btn-outline btn-full">Batafsil</Link>
                 </div>

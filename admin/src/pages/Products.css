@@ -113,6 +113,20 @@
   padding: 1.5rem;
 }
 
+.product-stock {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.product-stock.low {
+  color: #d97706;
+}
+
+.product-stock.out {
+  color: #dc2626;
+}
+
 .product-content h3 {
   margin: 0 0 0.5rem 0;
   font-size: 1.2rem;

@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@stomp/stompjs": "^7.3.0",
     "@tailwindcss/vite": "^4.1.18",
     "aos": "^2.3.4",
     "axios": "^1.13.5",
@@ -20,7 +19,6 @@
     "react-dom": "^19.2.0",
     "react-icons": "^5.0.1",
     "react-router-dom": "^7.13.0",
-    "sockjs-client": "^1.6.1",
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
@@ -35,4 +33,3 @@
     "vite": "^7.3.1"
   }
 }
-

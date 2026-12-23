@@ -16,7 +16,7 @@ const CourseDetailPage = () => {
     const [isEnrolling, setIsEnrolling]   = useState(false);
     const [paymentState, setPaymentState] = useState(null); // null | 'waiting' | 'confirmed' | 'timeout'
     const [paymentUrl, setPaymentUrl]     = useState(null);
-    const [enrollId, setEnrollId]         = useState(null);
+    const [, setEnrollId]                 = useState(null);
     const pollingRef    = useRef(null);
     const pollTimeoutRef = useRef(null);
 
@@ -50,7 +50,7 @@ const CourseDetailPage = () => {
                     stopPolling();
                     setPaymentState('confirmed');
                 }
-            } catch (_) {}
+            } catch { /* tarmoq xatolarini e'tiborsiz qoldirish */ }
         }, POLL_INTERVAL_MS);
 
         pollTimeoutRef.current = setTimeout(() => {
