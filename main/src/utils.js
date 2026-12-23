@@ -31,3 +31,12 @@ export const isOutOfStock = (product) =>
 
 export const maxOrderQuantity = (product) =>
     product?.stockQuantity != null ? Math.max(0, product.stockQuantity) : Infinity;
+
+/**
+ * The ?redirect= target if it is a path on this site, else null.
+ * Rejects absolute and protocol-relative URLs (open redirect).
+ */
+export const safeRedirectPath = (value) => {
+    if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return null
+    return value
+}

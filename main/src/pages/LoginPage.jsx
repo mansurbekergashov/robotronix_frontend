@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { APP_CONFIG } from '../config/app.config'
+import { safeRedirectPath } from '../utils'
 
 const LoginPage = () => {
     const [formData, setFormData] = useState({
@@ -13,6 +14,10 @@ const LoginPage = () => {
     const [error, setError] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { login } = useAuth()
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+    // Where the user was going before being sent to log in (e.g. /cart)
+    const redirectTo = safeRedirectPath(searchParams.get('redirect'))
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target
@@ -36,6 +41,8 @@ const LoginPage = () => {
 
             if (user?.role === 'ADMIN') {
                 window.location.href = APP_CONFIG.ADMIN_DASHBOARD_URL
+            } else if (redirectTo) {
+                navigate(redirectTo, { replace: true })
             } else {
                 // The user panel restores the session from the refresh cookie
                 // (cookies are shared across ports, so this also works in dev)
@@ -154,7 +161,7 @@ const LoginPage = () => {
                 <div className="auth-footer">
                     <p className="auth-footer-text">
                         Hisobingiz yo'qmi?{' '}
-                        <Link to="/register" className="auth-footer-link">
+                        <Link to={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : '/register'} className="auth-footer-link">
                             Ro'yxatdan o'tish
                         </Link>
                     </p>

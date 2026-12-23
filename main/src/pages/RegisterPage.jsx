@@ -1,8 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { safeRedirectPath } from '../utils'
 
 const RegisterPage = () => {
+    const [searchParams] = useSearchParams()
+    const redirectTo = safeRedirectPath(searchParams.get('redirect'))
+    const loginPath = redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : '/login'
     const [formData, setFormData] = useState({
         fullName: '',
         email: '',
@@ -60,7 +64,7 @@ const RegisterPage = () => {
 
         if (result.success) {
             // After successful registration, redirect to login
-            navigate('/login')
+            navigate(loginPath)
         } else {
             setError(result.error || 'Ro\'yxatdan o\'tish amalga oshmadi.')
         }
@@ -244,7 +248,7 @@ const RegisterPage = () => {
                 <div className="auth-footer">
                     <p className="auth-footer-text">
                         Hisobingiz bormi?{' '}
-                        <Link to="/login" className="auth-footer-link">
+                        <Link to={loginPath} className="auth-footer-link">
                             Kirish
                         </Link>
                     </p>
