@@ -1,11 +1,14 @@
 const Partners = () => {
     const partners = [
+        { name: 'IT Park', image: '/assets/images/partners/it-park.png' },
         { name: 'Ideal School', image: '/assets/images/partners/ideal-school.png' },
         { name: 'Edu Nova', image: '/assets/images/partners/edunova.png' },
         { name: 'Ideal Orzular', image: '/assets/images/partners/ideal-orzular.png' },
         { name: 'Ziyrak', image: '/assets/images/partners/ziyrak.png' },
         { name: 'Beruniy', image: '/assets/images/partners/beruniy.png' },
         { name: 'Al Kamal', image: '/assets/images/partners/al-kamal.png' },
+        { name: 'Parvoz', image: '/assets/images/partners/parvoz.png' },
+        { name: 'iRobot', image: '/assets/images/partners/irobot.png' },
     ]
 
 

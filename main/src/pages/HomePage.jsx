@@ -9,6 +9,8 @@ import NewsSection from "../components/home/NewsSection";
 import Contact from "../components/home/Contact";
 import Carousel from "../components/home/Carousel";
 import SocialModal from "../components/common/SocialModal";
+import PhotoSection from "../components/home/PhotoSection";
+import { LESSON_PHOTOS, RESULT_PHOTOS } from "../components/home/homePhotos";
 
 const HomePage = () => {
   return (
@@ -16,11 +18,24 @@ const HomePage = () => {
       <SocialModal/>
       <Hero />
       <Features />
+      <PhotoSection
+        id="lessons"
+        title="Darslarimizdan lavhalar"
+        subtitle="Quruq nazariya emas: har darsda qurilma yig'amiz"
+        photos={LESSON_PHOTOS}
+        soft
+      />
       <Courses />
       <Products />
       <Partners />
       <Carousel/>
       <About />
+      <PhotoSection
+        id="results"
+        title="Natijalarimiz"
+        subtitle="Sertifikat olgan o'quvchi va o'qituvchilarimiz"
+        photos={RESULT_PHOTOS}
+      />
       <FAQ />
       <NewsSection preview />
       <Contact />
