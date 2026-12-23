@@ -148,6 +148,8 @@ export default class Cart {
     updateQuantity(id, change) {
         const item = this.cart.find(i => String(i.id) === String(id));
         if (item) {
+            // stockQuantity null/undefined = not tracked; the backend re-checks on order
+            if (change > 0 && item.stockQuantity != null && item.quantity >= item.stockQuantity) return;
             item.quantity += change;
             if (item.quantity <= 0) {
                 this.removeItem(id);

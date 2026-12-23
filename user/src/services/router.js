@@ -16,7 +16,7 @@ export class Router {
         this.register('orders', () => import('../pages/Orders.js'));
         this.register('profile', () => import('../pages/Profile.js'));
         this.register('contact', () => import('../pages/Contact.js'));
-        this.register('chat', () => import(`../pages/Chat.js?v=${Date.now()}`));
+        this.register('chat', () => import('../pages/Chat.js'));
         this.register('guide', () => import('../pages/Guide.js'));
         this.register('help', () => import('../pages/Help.js'));
 

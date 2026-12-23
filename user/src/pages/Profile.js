@@ -36,8 +36,7 @@ export default class Profile {
             // Har doim serverdan yangilab olish
             this.user = await this.profileService.getProfile();
             // LocalStorage ni yangilash
-            const token = this.auth.getToken();
-            this.auth.login(token, this.user);
+            this.auth.setUser(this.user);
 
             this.renderContent();
         } catch (error) {
@@ -328,8 +327,7 @@ export default class Profile {
             const resizedFile = await this.resizeImage(file, 800);
             const result = await this.profileService.uploadAvatar(resizedFile);
             this.user = result;
-            const token = this.auth.getToken();
-            this.auth.login(token, result);
+            this.auth.setUser(result);
 
             // UI yangilash
             const avatarImg = document.getElementById('avatarImg');
@@ -365,8 +363,7 @@ export default class Profile {
 
             const result = await this.profileService.updateProfile(data);
             this.user = result;
-            const token = this.auth.getToken();
-            this.auth.login(token, result);
+            this.auth.setUser(result);
 
             // Header ismini yangilash
             const headerName = document.getElementById('profileHeaderName');
@@ -389,8 +386,7 @@ export default class Profile {
             await this.profileService.deleteAvatar();
             const result = await this.profileService.getProfile();
             this.user = result;
-            const token = this.auth.getToken();
-            this.auth.login(token, result);
+            this.auth.setUser(result);
 
             this.showNotification('Avatar muvaffaqiyatli o\'chirildi', 'success');
             this.renderContent();

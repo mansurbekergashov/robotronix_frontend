@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { APP_CONFIG } from '../config/app.config'
+import { safeRedirectPath } from '../utils'
 
 const LoginPage = () => {
     const [formData, setFormData] = useState({
@@ -15,7 +16,8 @@ const LoginPage = () => {
     const { login } = useAuth()
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
-    const redirectTo = searchParams.get('redirect') || '/dashboard'
+    // Where the user was going before being sent to log in (e.g. /cart)
+    const redirectTo = safeRedirectPath(searchParams.get('redirect'))
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target
@@ -39,16 +41,12 @@ const LoginPage = () => {
 
             if (user?.role === 'ADMIN') {
                 window.location.href = APP_CONFIG.ADMIN_DASHBOARD_URL
+            } else if (redirectTo) {
+                navigate(redirectTo, { replace: true })
             } else {
-                const token = localStorage.getItem('token')
-                const refreshToken = localStorage.getItem('refreshToken')
-                const base = APP_CONFIG.USER_DASHBOARD_URL
-                // In dev, user panel runs on a different port → different localStorage origin.
-                // Pass tokens via URL so user panel can bootstrap its own localStorage.
-                const params = (token && base.includes('localhost'))
-                    ? `?token=${encodeURIComponent(token)}${refreshToken ? `&refreshToken=${encodeURIComponent(refreshToken)}` : ''}`
-                    : ''
-                window.location.href = base + params
+                // The user panel restores the session from the refresh cookie
+                // (cookies are shared across ports, so this also works in dev)
+                window.location.href = APP_CONFIG.USER_DASHBOARD_URL
             }
         } else {
             setError(result.error || 'Kirish amalga oshmadi. Qaytadan urinib ko\'ring.')
@@ -163,7 +161,7 @@ const LoginPage = () => {
                 <div className="auth-footer">
                     <p className="auth-footer-text">
                         Hisobingiz yo'qmi?{' '}
-                        <Link to="/register" className="auth-footer-link">
+                        <Link to={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : '/register'} className="auth-footer-link">
                             Ro'yxatdan o'tish
                         </Link>
                     </p>

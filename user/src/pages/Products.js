@@ -65,6 +65,10 @@ export default class Products {
             return;
         }
 
+        // stockQuantity null = not tracked (unlimited)
+        const outOfStock = (p) => p.stockQuantity != null && p.stockQuantity <= 0;
+        const stockAttr = (p) => p.stockQuantity != null ? p.stockQuantity : '';
+
         grid.innerHTML = this.products.map(product => `
             <div class="product-card">
                 <div class="product-image">
@@ -81,14 +85,17 @@ export default class Products {
                             data-id="${product.id}"
                             data-title="${esc(product.title)}"
                             data-price="${product.price}"
-                            data-image="${esc(product.imageUrl || '')}">
-                            <i class="fas fa-bolt"></i> Buyurtma berish
+                            data-image="${esc(product.imageUrl || '')}"
+                            ${outOfStock(product) ? 'disabled' : ''}>
+                            <i class="fas fa-bolt"></i> ${outOfStock(product) ? 'Tugagan' : 'Buyurtma berish'}
                         </button>
                         <button class="btn-add-cart-outline add-to-cart"
                             data-id="${product.id}"
                             data-title="${esc(product.title)}"
                             data-price="${product.price}"
                             data-image="${esc(product.imageUrl || '')}"
+                            data-stock="${stockAttr(product)}"
+                            ${outOfStock(product) ? 'disabled' : ''}
                             title="Savatga qo'shish">
                             <i class="fas fa-shopping-cart"></i>
                         </button>
@@ -116,6 +123,7 @@ export default class Products {
                     title: addBtn.dataset.title,
                     price: parseInt(addBtn.dataset.price),
                     image: addBtn.dataset.image,
+                    stockQuantity: addBtn.dataset.stock === '' ? null : Number(addBtn.dataset.stock),
                     quantity: 1
                 };
                 this.addToCart(product);
@@ -151,6 +159,11 @@ export default class Products {
         const existing = cart.find(item => item.id === product.id);
 
         if (existing) {
+            existing.stockQuantity = product.stockQuantity;
+            if (product.stockQuantity != null && existing.quantity >= product.stockQuantity) {
+                this.showNotification(`Omborda faqat ${product.stockQuantity} dona bor`);
+                return;
+            }
             existing.quantity++;
         } else {
             cart.push(product);

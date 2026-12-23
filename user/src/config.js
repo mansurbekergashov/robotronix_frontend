@@ -6,7 +6,6 @@ const _origin = window.__BACKEND_URL__ ||
 
 export const API_BASE_URL = _origin;
 
-export const WS_BASE_URL = _origin.replace(/^http/, 'ws');
 
 /**
  * Handles URL resolution for files and assets.

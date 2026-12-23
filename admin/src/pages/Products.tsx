@@ -15,6 +15,8 @@ interface ProductData {
   imageUrl: string;
   badge?: string;
   weightGrams?: number;
+  /** null/undefined = stock is not tracked (unlimited) */
+  stockQuantity?: number | null;
 }
 
 interface PaymentCardOption {
@@ -35,7 +37,8 @@ const initialProduct: Omit<ProductData, 'id'> = {
   paymentCardId: null,
   imageUrl: '',
   badge: '',
-  weightGrams: 500
+  weightGrams: 500,
+  stockQuantity: null
 };
 
 export default function Products() {
@@ -217,6 +220,11 @@ export default function Products() {
               <p>{product.description}</p>
               <div className="product-footer">
                 <span className="product-price">{(product.price || 0).toLocaleString()} so'm</span>
+                {product.stockQuantity != null && (
+                  <span className={`product-stock ${product.stockQuantity === 0 ? 'out' : product.stockQuantity <= 5 ? 'low' : ''}`}>
+                    {product.stockQuantity === 0 ? 'Tugagan' : `${product.stockQuantity} dona`}
+                  </span>
+                )}
                 <div className="action-buttons">
                   <button className="btn-icon btn-edit" onClick={() => handleOpenModal(product)}><FaEdit /></button>
                   <button className="btn-icon btn-delete" onClick={() => handleDelete(product.id)}><FaTrash /></button>
@@ -328,6 +336,26 @@ export default function Products() {
                   }
                   />
                 </div>
+                <div className="form-group">
+                  <label>Omborda (dona) <span style={{fontSize:'12px',color:'#8b92a7',fontWeight:'normal'}}>bo'sh = cheklanmagan</span></label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Cheklanmagan"
+                    value={formData.stockQuantity ?? ''}
+                    onChange={e =>
+                      setFormData({
+                        ...formData,
+                        stockQuantity: e.target.value === ''
+                          ? null
+                          : Math.max(0, Math.floor(Number(e.target.value)))
+                      })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="form-row">
                 <div className="form-group">
                   <label>Nishon (Badge)</label>
                   <input

@@ -52,7 +52,7 @@ const CartPage = () => {
                     setPaymentState('confirmed');
                     clearCart();
                 }
-            } catch (_) { /* tarmoq xatolarini e'tiborsiz qoldirish */ }
+            } catch { /* tarmoq xatolarini e'tiborsiz qoldirish */ }
         }, POLL_INTERVAL_MS);
 
         pollTimeoutRef.current = setTimeout(() => {

@@ -1,30 +1,26 @@
 // Authentication Service
 import { API_BASE_URL } from '../config.js';
+import api, { clearSession } from './api.js';
+
+const USER_KEY = 'user';
 
 export class AuthService {
-    constructor() {
-        this.tokenKey = 'token';  // Changed from 'userToken' to 'token'
-        this.userKey = 'user';    // Changed from 'userData' to 'user'
-    }
-
+    /** True if a session is expected; the session itself is the refresh cookie. */
     isAuthenticated() {
-        return !!localStorage.getItem(this.tokenKey);
+        return !!this.getUser();
     }
 
     getUser() {
-        const userData = localStorage.getItem(this.userKey);
-        return userData ? JSON.parse(userData) : null;
+        try {
+            return JSON.parse(localStorage.getItem(USER_KEY));
+        } catch {
+            return null;
+        }
     }
 
-    getToken() {
-        return localStorage.getItem(this.tokenKey);
-    }
-
-    login(token, user) {
-        localStorage.setItem(this.tokenKey, token);
-        localStorage.setItem(this.userKey, JSON.stringify(user));
-
-        // Dispatch event for other components to update
+    /** Saves fresh profile data and tells the other components. */
+    setUser(user) {
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
         window.dispatchEvent(new CustomEvent('userProfileUpdated', { detail: user }));
     }
 
@@ -43,12 +39,12 @@ export class AuthService {
         return `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=0066ff&color=fff`;
     }
 
+    /** Ends the session on the server (revokes the refresh cookie) and locally. */
     async logout() {
         try {
-            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+            await api.post('/auth/logout');
         } catch { /* ignore */ }
-        localStorage.removeItem(this.tokenKey);
-        localStorage.removeItem(this.userKey);
+        clearSession();
         localStorage.removeItem('userCart');
         sessionStorage.removeItem('robotronix_active_app');
 

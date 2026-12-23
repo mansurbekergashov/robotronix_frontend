@@ -1,40 +1,61 @@
-// API Service for Production
+// API client.
+//
+// The access token lives only in memory (never in localStorage), so an XSS bug
+// cannot read it from storage. After a page load it is restored from the
+// httpOnly refresh-token cookie via refreshSession(). localStorage keeps only
+// the non-secret `user` object, used as a hint that a session exists.
 const API_BASE_URL = '/api';
+const USER_KEY = 'user';
+
+let accessToken = null;
+let refreshInFlight = null;
+
+/** Stores the result of login/refresh. */
+function startSession(data) {
+    accessToken = data?.token || null;
+    if (data?.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+}
+
+export function clearSession() {
+    accessToken = null;
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem('token'); // left over from older versions
+    localStorage.removeItem('refreshToken');
+}
+
+/**
+ * Gets a new access token from the refresh cookie. Concurrent callers share one
+ * request. Resolves to the token, or null when there is no valid session.
+ */
+export function refreshSession() {
+    if (!refreshInFlight) {
+        refreshInFlight = fetch(`${API_BASE_URL}/auth/refresh`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+        })
+            .then(res => (res.ok ? res.json() : null))
+            .then(data => {
+                if (!data?.token) return null;
+                startSession(data);
+                return data.token;
+            })
+            .catch(() => null)
+            .finally(() => { refreshInFlight = null; });
+    }
+    return refreshInFlight;
+}
 
 class ApiClient {
     constructor(baseURL) {
         this.baseURL = baseURL;
     }
 
-    async refreshAccessToken() {
-        try {
-            // Refresh token is in httpOnly cookie — no body needed
-            const response = await fetch(`${this.baseURL}/auth/refresh`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-            });
-
-            if (!response.ok) return null;
-
-            const data = await response.json().catch(() => null);
-            if (!data?.token) return null;
-
-            localStorage.setItem('token', data.token);
-            if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
-
-            return data.token;
-        } catch {
-            return null;
-        }
-    }
-
     async request(endpoint, options = {}) {
         const url = `${this.baseURL}${endpoint}`;
-        const token = localStorage.getItem('token');
 
         const headers = {
-            ...(token && { 'Authorization': `Bearer ${token}` }),
+            ...(accessToken && { 'Authorization': `Bearer ${accessToken}` }),
             ...options.headers,
         };
 
@@ -54,26 +75,17 @@ class ApiClient {
         try {
             const response = await fetch(url, config);
 
+            // Expired or missing access token: refresh once and retry. Safe for
+            // mutations too: the security filter rejects 401 before the handler runs.
             if (response.status === 401 && !options._retry && endpoint !== '/auth/refresh') {
-                const newToken = await this.refreshAccessToken();
-                if (newToken) {
-                    // Only auto-retry safe (idempotent) methods.
-                    // POST/PUT/DELETE must NOT be retried — they can cause
-                    // duplicate creates/updates.
-                    const method = (options.method || 'GET').toUpperCase();
-                    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
-                        return this.request(endpoint, { ...options, _retry: true });
-                    }
-                    // For mutation requests: token was refreshed silently,
-                    // reject so the user can retry manually.
-                    throw new Error('Session yangilandi. Iltimos, qayta urinib ko\'ring.');
+                if (await refreshSession()) {
+                    return this.request(endpoint, { ...options, _retry: true });
                 }
             }
 
             if (response.status === 401) {
                 console.error('Unauthorized - clearing auth data');
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
+                clearSession();
 
                 if (window.location.pathname !== '/login') {
                     window.location.href = '/login';
@@ -146,9 +158,3 @@ class ApiClient {
 const api = new ApiClient(API_BASE_URL);
 
 export default api;
-
-export const apiGet = (endpoint) => api.get(endpoint);
-export const apiPost = (endpoint, data) => api.post(endpoint, data);
-export const apiPut = (endpoint, data) => api.put(endpoint, data);
-export const apiPatch = (endpoint, data) => api.patch(endpoint, data);
-export const apiDelete = (endpoint) => api.delete(endpoint);

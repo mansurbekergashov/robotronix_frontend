@@ -1,4 +1,4 @@
-export const getAPIUrl = () => {
+const getAPIUrl = () => {
     return window.location.origin.includes('localhost')
         ? 'http://localhost'
         : window.location.origin;
@@ -22,3 +22,21 @@ export const getFileUrl = (path) => {
     
     return path || fallbackImage;
 };
+
+/**
+ * Stock helpers. stockQuantity null/undefined = stock is not tracked (unlimited).
+ */
+export const isOutOfStock = (product) =>
+    product?.stockQuantity != null && product.stockQuantity <= 0;
+
+export const maxOrderQuantity = (product) =>
+    product?.stockQuantity != null ? Math.max(0, product.stockQuantity) : Infinity;
+
+/**
+ * The ?redirect= target if it is a path on this site, else null.
+ * Rejects absolute and protocol-relative URLs (open redirect).
+ */
+export const safeRedirectPath = (value) => {
+    if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return null
+    return value
+}

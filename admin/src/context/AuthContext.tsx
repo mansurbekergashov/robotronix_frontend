@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import api from '../services/api';
+import api, { clearSession, hasStoredSession, refreshSession, startSession } from '../services/api';
 
 interface User {
   id: number;
@@ -36,17 +36,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('user', JSON.stringify(response.data));
     } catch (error) {
       console.error('Failed to fetch user:', error);
-      if (localStorage.getItem('token')) {
-        logout();
-      }
+      logout();
     }
   }, []);
 
   // Fetch latest user data on mount
   useEffect(() => {
     const initAuth = async () => {
-      if (localStorage.getItem('token')) {
-        await refreshUser();
+      // The stored user is only a hint; the session itself is the refresh cookie.
+      if (hasStoredSession()) {
+        if (await refreshSession()) {
+          await refreshUser();
+        } else {
+          clearSession();
+        }
       }
       setIsInitializing(false);
     };
@@ -58,18 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) return;
 
     const refreshId = setInterval(async () => {
-      try {
-        // Refresh token is in httpOnly cookie — no body needed
-        const response = await api.post('/auth/refresh', {});
-        const { token, user: userData } = response.data || {};
-
-        if (token) localStorage.setItem('token', token);
-        if (userData) {
-          localStorage.setItem('user', JSON.stringify(userData));
-          setUser(userData);
-        }
-      } catch (error) {
-        console.error('Failed to refresh token:', error);
+      if (!(await refreshSession())) {
         logout();
       }
     }, 14 * 60 * 1000);
@@ -103,14 +95,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const response = await api.post('/auth/login', { email, password });
-    const { token, user: userData } = response.data;
+    const userData: User = response.data.user;
 
     if (userData.role !== 'ADMIN') {
+      try { await api.post('/auth/logout'); } catch { /* ignore */ }
       throw new Error('Faqat admin foydalanuvchilar kirishi mumkin');
     }
 
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(userData));
+    startSession(response.data);
     setUser(userData);
   };
 
@@ -129,8 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     try { await api.post('/auth/logout') } catch { /* ignore */ }
     setUser(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearSession();
   };
 
   return (

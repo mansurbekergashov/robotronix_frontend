@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { maxOrderQuantity } from '../utils';
 
 const CartContext = createContext(null);
 
@@ -28,17 +29,20 @@ export const CartProvider = ({ children }) => {
         localStorage.setItem('cart', JSON.stringify(cartItems));
     }, [cartItems]);
 
+    // Quantities are capped by stock; the backend re-checks stock when the order is placed.
     const addToCart = (product, quantity = 1) => {
+        const max = maxOrderQuantity(product);
+        if (max <= 0) return;
         setCartItems((prevItems) => {
             const existingItem = prevItems.find((item) => item.product.id === product.id);
             if (existingItem) {
                 return prevItems.map((item) =>
                     item.product.id === product.id
-                        ? { ...item, quantity: item.quantity + quantity }
+                        ? { ...item, product, quantity: Math.min(item.quantity + quantity, max) }
                         : item
                 );
             }
-            return [...prevItems, { product, quantity }];
+            return [...prevItems, { product, quantity: Math.min(quantity, max) }];
         });
     };
 
@@ -53,7 +57,9 @@ export const CartProvider = ({ children }) => {
         }
         setCartItems((prevItems) =>
             prevItems.map((item) =>
-                item.product.id === productId ? { ...item, quantity } : item
+                item.product.id === productId
+                    ? { ...item, quantity: Math.min(quantity, maxOrderQuantity(item.product)) }
+                    : item
             )
         );
     };

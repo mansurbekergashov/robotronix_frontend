@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { getFileUrl } from '../utils';
+import { getFileUrl, isOutOfStock, maxOrderQuantity } from '../utils';
 
 const ProductDetailPage = () => {
     const { id } = useParams();
@@ -31,6 +31,9 @@ const ProductDetailPage = () => {
 
     if (loading) return <div className="loading">Yuklanmoqda...</div>;
     if (!product) return <div className="error">Mahsulot topilmadi</div>;
+
+    const outOfStock = isOutOfStock(product);
+    const maxQty = maxOrderQuantity(product);
 
     const handleAction = () => {
         if (!isAuthenticated) {
@@ -89,14 +92,18 @@ const ProductDetailPage = () => {
                                         <i className="fas fa-minus"></i>
                                     </button>
                                     <span>{quantity}</span>
-                                    <button onClick={() => setQuantity(q => q + 1)}>
+                                    <button onClick={() => setQuantity(q => Math.min(q + 1, maxQty))} disabled={outOfStock || quantity >= maxQty}>
                                         <i className="fas fa-plus"></i>
                                     </button>
                                 </div>
-                                <button onClick={handleAction} className="btn-primary btn-large btn-full">
-                                    <i className="fas fa-shopping-cart"></i> Sotib olish
+                                <button onClick={handleAction} className="btn-primary btn-large btn-full" disabled={outOfStock}>
+                                    <i className="fas fa-shopping-cart"></i> {outOfStock ? 'Tugagan' : 'Sotib olish'}
                                 </button>
                             </div>
+
+                            {product.stockQuantity != null && !outOfStock && product.stockQuantity <= 5 && (
+                                <p className="stock-hint">Omborda {product.stockQuantity} dona qoldi</p>
+                            )}
 
                             <div className="delivery-info">
                                 <span><i className="fas fa-truck"></i> O'zbekiston bo'ylab yetkazib berish</span>

@@ -19,25 +19,11 @@ export default function Login() {
     setLoading(true);
 
     try {
+      // login() rejects non-admin accounts
       await login(email, password);
-      
-      // Check if user is admin
-      const userData = localStorage.getItem('user');
-      const user = userData ? JSON.parse(userData) : null;
-      
-      if (!user || user.role !== 'ADMIN') {
-        // Not an admin user - logout and show error
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        setError('Faqat admin foydalanuvchilar kirishi mumkin');
-        setLoading(false);
-        return;
-      }
-      
-      // Admin user - proceed to dashboard
       navigate('/');
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Email yoki parol noto\'g\'ri');
+      setError(err?.response?.data?.message || err?.message || 'Email yoki parol noto\'g\'ri');
     } finally {
       setLoading(false);
     }

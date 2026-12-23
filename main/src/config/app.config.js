@@ -26,4 +26,3 @@ export const APP_CONFIG = {
     ENABLE_NOTIFICATIONS: true,
 };
 
-export default APP_CONFIG;
